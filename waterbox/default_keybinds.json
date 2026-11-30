@@ -47,7 +47,7 @@
       },
       "P1 Left Stick Y": {
         "Value": "X1 LeftThumbY Axis",
-        "Mult": -1.0,
+        "Mult": 1.0,
         "Deadzone": 0.1
       },
       "P1 Right Stick X": {
@@ -57,7 +57,7 @@
       },
       "P1 Right Stick Y": {
         "Value": "X1 RightThumbY Axis",
-        "Mult": -1.0,
+        "Mult": 1.0,
         "Deadzone": 0.1
       }
     }

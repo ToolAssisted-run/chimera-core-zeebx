@@ -142,6 +142,13 @@ What was decided:
 - **The controller**: 14 buttons (Up, Down, Left, Right, 1, 2, 3, 4, ZL, ZR,
   Start, Back, and the two stick presses) and 4 axes (two sticks, -128 to
   127), for each of two ports.
+- **A gamepad's sticks are bound as they read** (user-decided, 2026-11-30,
+  chimera#686). Chimera passes a gamepad's up and down as SDL reports them,
+  negative for up, and the console reads negative as up too (Quake II's
+  menu moves up for -100). The default bindings used to multiply both
+  sticks' up and down by -1, so pushing a stick up moved the game down.
+  They now multiply by 1. The machine is unchanged: a movie plays as
+  before, and only what a pad's stick sends changes.
 
 What was measured, sandbox against native, lines printed every 60 frames:
 
