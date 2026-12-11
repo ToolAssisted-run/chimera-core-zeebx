@@ -183,10 +183,12 @@ if [ -z "$chimera_root" ] || [ ! -x "$engine" ] || [ ! -f "$package" ]; then
 	report "frontend:picture" SKIP "$why"
 	report "frontend:savedata" SKIP "$why"
 	report "frontend:pads" SKIP "$why"
+	report "frontend:turbo-states" SKIP "$why"
 elif [ "$have_sandbox" = 0 ]; then
 	report "frontend:picture" SKIP "$why_sandbox"
 	report "frontend:savedata" SKIP "$why_sandbox"
 	report "frontend:pads" SKIP "$why_sandbox"
+	report "frontend:turbo-states" SKIP "$why_sandbox"
 else
 	: > "$work/empty.movie"
 	if [ ! -f "$game3d" ]; then
@@ -269,6 +271,17 @@ PYMARK
 		report "frontend:pads" PASS "a recorded movie has one controller's columns with one plugged in and two with two"
 	else
 		report "frontend:pads" FAIL "bars in a row: $one with one controller (3 expected), $two with two (4)"
+	fi
+	# a Turbo seek runs frames without drawing them and stores states on the
+	# way: each must be the same bytes as a state stored after the same
+	# frames drawn (Chimera's turbo states check)
+	python3 -c "import sys; open(sys.argv[1], 'w').write('||    0,    0,    0,    0,..............|\n' * 900)" "$work/idle.movie"
+	crun_game "$package" "$game" "$work/idle.movie" --check-turbo-states 300,600,900 > "$work/turbo.out" 2>&1
+	turbo=$?
+	if [ "$turbo" = 0 ] && [ "$(grep -c ': the same' "$work/turbo.out")" = 3 ]; then
+		report "frontend:turbo-states" PASS "a state stored at frames 300, 600 and 900 of the game is the same bytes whether the frames before it were drawn or not (as a Turbo seek runs them)"
+	else
+		report "frontend:turbo-states" FAIL "chimera-run --check-turbo-states exit $turbo; $(grep -m1 -A1 'differs\|rror' "$work/turbo.out" | tr '\n' ' ' | cut -c1-120)"
 	fi
 fi
 

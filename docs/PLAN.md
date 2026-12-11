@@ -355,6 +355,23 @@ could be tested with the two games at hand), the keypad keys and the motion
 controller. Nobody has used the core by hand in Chimera's window yet; a
 script has (an earlier build, on Windows, 600 frames and a saved project).
 
+## The test script runs Chimera's turbo states check (2026-12-11)
+
+Chimera's Turbo seek runs frames without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way. Such a state must
+be the same bytes as one stored after the same frames drawn, or TAStudio's
+state history check reports it as bad. The owner decided that every core's
+test script checks this (user-decided, 2026-12-10). This core already
+passes: it does not export `SetRenderingEnabled`, so Chimera cannot turn its
+drawing off.
+
+`frontend:turbo-states` runs `chimera-run --check-turbo-states 300,600,900`
+on a project of Um Jogo de Ovos with an idle movie (its picture changes
+between frames 100 and 899). It passes; the check's four runs take about
+100 seconds, and the states are 15 to 24 MB. Like the other game tests it
+is skipped without the game, so CI does not run it. With a drawing switch
+added on purpose and kept in state memory, the check failed and named it.
+
 ## What is the owner's
 
 - Anything reported to Zeebx's authors. The mixer defect described above
